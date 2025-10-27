@@ -20,3 +20,5 @@ __exportStar(require("./black-listed-repository"), exports);
 __exportStar(require("./friendShip.repository"), exports);
 __exportStar(require("./converstion.repository"), exports);
 __exportStar(require("./message.repository"), exports);
+__exportStar(require("./post.repository"), exports);
+__exportStar(require("./comment.repository"), exports);

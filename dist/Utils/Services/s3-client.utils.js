@@ -24,7 +24,6 @@ class S3ClientService {
         return await (0, s3_request_presigner_1.getSignedUrl)(this.s3Client, getCommand, { expiresIn });
     }
     async uploadFileOnS3(file, key) {
-        console.log(file);
         const keyName = `${this.key_folder}/${key}/${Date.now()}-${file.originalname}`;
         const params = {
             Bucket: process.env.AWS_BUCKET_NAME,
@@ -39,6 +38,10 @@ class S3ClientService {
             key: keyName,
             url: signedUrl
         };
+    }
+    async UploadFilesOnS3(files, key) {
+        const keys = files.map(file => this.uploadFileOnS3(file, key));
+        return await Promise.all(keys);
     }
     async DeleteFileFromS3(key) {
         const deleteCommand = new client_s3_1.DeleteObjectCommand({

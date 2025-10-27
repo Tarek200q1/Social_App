@@ -302,6 +302,7 @@ class AuthService {
 
         return res.status(200).json(SuccessResponse("Password updated successfully", 200, { email: user.email }));
     }
+    
 }
 
 export default new AuthService()
