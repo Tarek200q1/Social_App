@@ -6,7 +6,7 @@ import { JwtPayload } from "jsonwebtoken";
 interface IOTP {
     value: string;
     expiresAt: number;
-    otpType: OtpTypesEnum
+    otpType: OtpTypesEnum;
 }
 
 interface IUser extends Document {
@@ -23,8 +23,8 @@ interface IUser extends Document {
     googleId?: string;
     phoneNumber?: string;
     isVerified?: Boolean;
-    OTPS?: IOTP[],
-    devices: string[],
+    OTPS?: IOTP[];
+    devices: string[];
 }
 
 interface IBlackListedToken extends Document {
@@ -45,9 +45,9 @@ interface IRequest extends Request {
 }
 
 interface IFriendShip extends Document{
-    requestFromId: Types.ObjectId,
-    requestToId: Types.ObjectId,
-    status: FriendShipStatusEnum
+    requestFromId: Types.ObjectId;
+    requestToId: Types.ObjectId;
+    status: FriendShipStatusEnum;
 }
 export {IUser, IEmailArgument, IRequest, IBlackListedToken, IFriendShip}
 

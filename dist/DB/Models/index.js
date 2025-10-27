@@ -19,3 +19,5 @@ __exportStar(require("./black-listed-tokens.model"), exports);
 __exportStar(require("./friendShip-model"), exports);
 __exportStar(require("./converstions.model"), exports);
 __exportStar(require("./message.model"), exports);
+__exportStar(require("./post.model"), exports);
+__exportStar(require("./comments.model"), exports);

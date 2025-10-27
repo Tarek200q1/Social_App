@@ -4,7 +4,7 @@ import { IConverstion } from "../../Common/Interfaces";
 
 
 
-const converstionSchema = new mongoose.Schema({
+const converstionSchema = new mongoose.Schema<IConverstion>({
     type: {
         type: String,
         enum: Object.values(ConversationTypeEnum),

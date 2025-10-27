@@ -26,8 +26,6 @@ export class S3ClientService {
   }
 
   async uploadFileOnS3(file: Express.Multer.File, key: string) {
-    console.log(file);
-    
 
     const keyName = `${this.key_folder}/${key}/${Date.now()}-${file.originalname}`
 
@@ -45,6 +43,11 @@ export class S3ClientService {
       key: keyName,
       url: signedUrl
     }
+  }
+
+  async UploadFilesOnS3(files: Express.Multer.File[], key: string) {
+    const keys = files.map(file => this.uploadFileOnS3(file, key))
+    return await Promise.all(keys)
   }
 
   async DeleteFileFromS3(key: string) {
