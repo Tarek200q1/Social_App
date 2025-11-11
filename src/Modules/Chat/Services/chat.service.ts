@@ -1,9 +1,11 @@
 import { Socket } from "socket.io";
-import { MessageModel } from "../../../DB/Models";
+import { MessageModel, UserModel } from "../../../DB/Models";
 import { ConversationRepository, MessagesRepository } from "../../../DB/Repositories";
 import { ConversationTypeEnum } from "../../../Common";
 import { getIo } from "../../../Gateways/socketIo.gateway";
 
+// Track online users in memory
+const onlineUsers = new Map<string, string>();
 
 export class ChatService {
 
@@ -32,7 +34,6 @@ export class ChatService {
         const { text, targetUserId } = data as { text: string, targetUserId: string}
         const conversation = await this.joinPrivateChat(socket, targetUserId)
 
-        // create message
         const message = await this.messageRepository.createNewDocument({
             text,
             converstionId: conversation._id,
@@ -63,7 +64,6 @@ export class ChatService {
         const { text, targetGroupId } = data as { text: string, targetGroupId: string}
         const conversation = await this.joinGroupChat(socket, targetGroupId)
 
-        // create message
         const message = await this.messageRepository.createNewDocument({
             text,
             converstionId: conversation!._id,
@@ -77,5 +77,39 @@ export class ChatService {
         converstionId: targetGroupId 
         })
         socket.emit('group-chat-history', messages)
+    }
+
+// ============================ Online Status ============================
+
+    onUserConnected(socket: Socket) {
+        onlineUsers.set(socket.data.userId, socket.id);
+        getIo()?.emit("user-online", { userId: socket.data.userId });
+    }
+
+    async onUserDisconnected(socket: Socket) {
+        const userId = socket.data.userId;
+        onlineUsers.delete(userId);
+
+        await UserModel.findByIdAndUpdate(userId, {
+            lastSeen: new Date()
+        });
+
+        getIo()?.emit("user-offline", { userId, lastSeen: new Date() });
+    }
+
+// ============================ Typing Events ============================
+
+    async typing(socket: Socket, targetUserId: string) {
+        const conversation = await this.joinPrivateChat(socket, targetUserId);
+        getIo()?.to(conversation._id!.toString()).emit("typing", {
+            userId: socket.data.userId
+        });
+    }
+
+    async stopTyping(socket: Socket, targetUserId: string) {
+        const conversation = await this.joinPrivateChat(socket, targetUserId);
+        getIo()?.to(conversation._id!.toString()).emit("stop-typing", {
+            userId: socket.data.userId
+        });
     }
 }

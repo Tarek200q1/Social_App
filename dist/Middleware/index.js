@@ -18,3 +18,4 @@ __exportStar(require("./authentication.middleware"), exports);
 __exportStar(require("./authorization.middleware"), exports);
 __exportStar(require("./multer.middleware"), exports);
 __exportStar(require("./validation.middleware"), exports);
+__exportStar(require("./block.middleware"), exports);

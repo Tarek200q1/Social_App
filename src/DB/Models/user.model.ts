@@ -58,7 +58,14 @@ const userSchema = new mongoose.Schema<IUser>({
     devices: {
         type: [String],
         default: []
-    }
+    },
+    blockedUsers: [
+        {
+            type: mongoose.Schema.Types.ObjectId,
+            ref: "User",
+            default: [],
+        }
+    ]
 
 })
 

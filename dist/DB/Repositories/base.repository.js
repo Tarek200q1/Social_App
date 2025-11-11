@@ -25,7 +25,9 @@ class BaseRepository {
         return await this.model.findOneAndUpdate(filter, updateObject, options);
     }
     updateMultipleDocuments() { }
-    deleteOneDocument() { }
+    async deleteOneDocument(filter) {
+        return await this.model.findOneAndDelete(filter);
+    }
     deleteMultipleDocuments() { }
     findAndUpdateDocument() { }
     findAndDeleteDocument() { }
