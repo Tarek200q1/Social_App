@@ -1,10 +1,14 @@
 "use strict";
+var __importDefault = (this && this.__importDefault) || function (mod) {
+    return (mod && mod.__esModule) ? mod : { "default": mod };
+};
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.ProfileService = void 0;
 const Utils_1 = require("../../../Utils");
 const Common_1 = require("../../../Common");
 const Repositories_1 = require("../../../DB/Repositories");
 const Models_1 = require("../../../DB/Models");
+const mongoose_1 = __importDefault(require("mongoose"));
 class ProfileService {
     s3Client = new Utils_1.S3ClientService();
     userRepo = new Repositories_1.UserRepository(Models_1.UserModel);
@@ -58,6 +62,16 @@ class ProfileService {
         res.json((0, Utils_1.SuccessResponse)('Users fetched successfully', 200, users));
     };
     // uploadCoverPicture
+    uploadCoverPicture = async (req, res) => {
+        const { file } = req;
+        const { user } = req.loggedInUser;
+        if (!file)
+            throw new Utils_1.BadRequestException('Please upload a file');
+        const { key, url } = await this.s3Client.uploadFileOnS3(file, `${user._id}/cover`);
+        user.profilePicture = key;
+        await user.save();
+        res.json((0, Utils_1.SuccessResponse)('Profile picture uploaded successfully', 200, { key, url }));
+    };
     // send friend ship
     sendFriendShipRequest = async (req, res) => {
         const { user: { _id } } = req.loggedInUser;
@@ -125,6 +139,26 @@ class ProfileService {
             members: [_id, ...memberIds]
         });
         res.json((0, Utils_1.SuccessResponse)('Group created successfully', 200, group));
+    };
+    // block user
+    blockUser = async (req, res) => {
+        const { user: { _id } } = req.loggedInUser;
+        const { targetUserId } = req.body;
+        const targetUser = await this.userRepo.findDocumentById(targetUserId);
+        if (!targetUser)
+            throw new Utils_1.BadRequestException('User not found');
+        await this.userRepo.updateOneDocument({ _id }, { $addToSet: { blockedUsers: targetUserId } });
+        res.json((0, Utils_1.SuccessResponse)('User blocked successfully', 200));
+    };
+    // unblock user
+    unblockUser = async (req, res) => {
+        const { user: { _id } } = req.loggedInUser;
+        const { targetUserId } = req.body;
+        await this.userRepo.updateOneDocument({ _id }, { $pull: { blockedUsers: new mongoose_1.default.Types.ObjectId(targetUserId) } });
+        const updatedUser = await this.userRepo.findDocumentById(_id);
+        if (!updatedUser)
+            throw new Utils_1.BadRequestException('User not found');
+        res.json((0, Utils_1.SuccessResponse)('User unblocked successfully', 200));
     };
 }
 exports.ProfileService = ProfileService;

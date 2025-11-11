@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { authentication, Multer } from "../../../Middleware";
+import { authentication, blockMiddleware, Multer } from "../../../Middleware";
 import profileService  from "../Services/profile.service";
 const profilecontroller = Router()
 
@@ -19,12 +19,13 @@ profilecontroller.post('/profile-picture', authentication, Multer().single('prof
 profilecontroller.post('/renew-signed-url', authentication, profileService.reNewSignedUrl)
 
 // Upload cover pictures
+profilecontroller.post('/cover-picture', authentication ,Multer().single('coverPicture'),profileService.uploadCoverPicture);
 
 // List all user
 profilecontroller.get('/list-users', profileService.listUsers)
 
 // send friend request
-profilecontroller.post('/send-friend-request', authentication, profileService.sendFriendShipRequest)
+profilecontroller.post('/send-friend-request', authentication, blockMiddleware, profileService.sendFriendShipRequest)
 
 // list friend requests
 profilecontroller.get('/list-friend-requests', authentication, profileService.listRequests)
@@ -34,5 +35,11 @@ profilecontroller.patch('/respond-to-friend-request', authentication, profileSer
 
 // create group
 profilecontroller.post('/create-group', authentication, profileService.createGroup)
+
+// block user
+profilecontroller.patch('/block-user', authentication, profileService.blockUser);
+
+// unblock user
+profilecontroller.patch('/unblock-user', authentication, profileService.unblockUser);
 
 export {profilecontroller}

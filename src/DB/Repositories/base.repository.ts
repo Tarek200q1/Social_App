@@ -33,7 +33,9 @@ export abstract class BaseRepository<T> {
 
     updateMultipleDocuments(){}
 
-    deleteOneDocument(){}
+   async deleteOneDocument(filter: FilterQuery<T>): Promise<T | null> {
+    return await this.model.findOneAndDelete(filter);
+}
 
     deleteMultipleDocuments(){}
 

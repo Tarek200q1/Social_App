@@ -7,11 +7,15 @@ import * as controllers from './Modules/controllers.index'
 import { dbConnection } from './DB/db.connection'
 import { FailedResponse, HttpExcption } from './Utils'
 import { ioIntializer } from './Gateways/socketIo.gateway'
+
 const app = express()
 
 app.use(cors())
 app.use(express.json())
+
+
 app.use(morgan('dev'))
+
 
 dbConnection()
 

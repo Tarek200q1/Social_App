@@ -62,7 +62,14 @@ const userSchema = new mongoose_1.default.Schema({
     devices: {
         type: [String],
         default: []
-    }
+    },
+    blockedUsers: [
+        {
+            type: mongoose_1.default.Schema.Types.ObjectId,
+            ref: "User",
+            default: [],
+        }
+    ]
 });
 /** Apply Document hook to password and encrypt phone number before saving a document */
 userSchema.pre('save', function () {

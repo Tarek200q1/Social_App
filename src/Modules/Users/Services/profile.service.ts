@@ -78,6 +78,18 @@ export class ProfileService {
     }
 
     // uploadCoverPicture
+    uploadCoverPicture = async (req: Request, res: Response) => {
+        const {file} = req
+        const {user} = (req as IRequest).loggedInUser
+        if(!file) throw new BadRequestException('Please upload a file')
+
+        const {key, url} = await this.s3Client.uploadFileOnS3(file, `${user._id}/cover`)
+
+        user.profilePicture = key
+        await user.save()
+        
+        res.json(SuccessResponse<unknown>('Profile picture uploaded successfully', 200, {key, url}))
+    }
 
     // send friend ship
     sendFriendShipRequest = async(req: Request, res: Response) => {
@@ -158,6 +170,38 @@ export class ProfileService {
 
         res.json(SuccessResponse('Group created successfully', 200, group))
     }
+
+    // block user
+    blockUser = async (req: Request, res: Response) => {
+        const { user: { _id } } = (req as IRequest).loggedInUser;
+        const { targetUserId } = req.body;
+
+        const targetUser = await this.userRepo.findDocumentById(targetUserId as mongoose.Schema.Types.ObjectId);
+        if (!targetUser) throw new BadRequestException('User not found');
+
+        await this.userRepo.updateOneDocument(
+            { _id },
+            { $addToSet: { blockedUsers: targetUserId } }
+        );
+
+        res.json(SuccessResponse('User blocked successfully', 200));
+    }
+
+    // unblock user
+    unblockUser = async (req: Request, res: Response) => {
+    const { user: { _id } } = (req as IRequest).loggedInUser;
+    const { targetUserId } = req.body;
+
+    await this.userRepo.updateOneDocument(
+        { _id },
+        { $pull: { blockedUsers: new mongoose.Types.ObjectId(targetUserId) } }
+    );
+
+    const updatedUser = await this.userRepo.findDocumentById(_id as mongoose.Schema.Types.ObjectId);
+    if (!updatedUser) throw new BadRequestException('User not found');
+
+    res.json(SuccessResponse('User unblocked successfully', 200));
+}
 }
 
 

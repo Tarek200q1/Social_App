@@ -21,3 +21,4 @@ __exportStar(require("./converstions.model"), exports);
 __exportStar(require("./message.model"), exports);
 __exportStar(require("./post.model"), exports);
 __exportStar(require("./comments.model"), exports);
+__exportStar(require("./react.model"), exports);

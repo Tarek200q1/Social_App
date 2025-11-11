@@ -1,4 +1,4 @@
-import { Document, Types } from "mongoose";
+import mongoose, { Document, Types } from "mongoose";
 import { FriendShipStatusEnum, GenderEnum, OtpTypesEnum, ProviderEnum, RoleEnum } from "..";
 import { Request } from "express";
 import { JwtPayload } from "jsonwebtoken";
@@ -25,6 +25,7 @@ interface IUser extends Document {
     isVerified?: Boolean;
     OTPS?: IOTP[];
     devices: string[];
+    blockedUsers: mongoose.Types.ObjectId[]
 }
 
 interface IBlackListedToken extends Document {

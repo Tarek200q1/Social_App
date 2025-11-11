@@ -20,13 +20,18 @@ profilecontroller.post('/profile-picture', Middleware_1.authentication, (0, Midd
 // renew signed url
 profilecontroller.post('/renew-signed-url', Middleware_1.authentication, profile_service_1.default.reNewSignedUrl);
 // Upload cover pictures
+profilecontroller.post('/cover-picture', Middleware_1.authentication, (0, Middleware_1.Multer)().single('coverPicture'), profile_service_1.default.uploadCoverPicture);
 // List all user
 profilecontroller.get('/list-users', profile_service_1.default.listUsers);
 // send friend request
-profilecontroller.post('/send-friend-request', Middleware_1.authentication, profile_service_1.default.sendFriendShipRequest);
+profilecontroller.post('/send-friend-request', Middleware_1.authentication, Middleware_1.blockMiddleware, profile_service_1.default.sendFriendShipRequest);
 // list friend requests
 profilecontroller.get('/list-friend-requests', Middleware_1.authentication, profile_service_1.default.listRequests);
 // respond to friend request
 profilecontroller.patch('/respond-to-friend-request', Middleware_1.authentication, profile_service_1.default.respondToFriendShipRequests);
 // create group
 profilecontroller.post('/create-group', Middleware_1.authentication, profile_service_1.default.createGroup);
+// block user
+profilecontroller.patch('/block-user', Middleware_1.authentication, profile_service_1.default.blockUser);
+// unblock user
+profilecontroller.patch('/unblock-user', Middleware_1.authentication, profile_service_1.default.unblockUser);
